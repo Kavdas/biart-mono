@@ -746,6 +746,10 @@ header.wp-block-template-part { position: sticky; top: 0; z-index: 50; padding: 
 .site-footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .site-footer .footer-links { display: flex; gap: 12px 32px; flex-wrap: wrap; font-family: var(--f-mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
 .site-footer .footer-copy { font-family: var(--f-mono); font-size: 12px; padding-top: 24px; border-top: 1px solid var(--c-line-inv); }
+.site-footer .footer-mail { order: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px var(--gap); padding-bottom: 32px; border-bottom: 1px solid var(--c-line-inv); }
+:root .site-footer .footer-mail-label { font-family: var(--f-mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 8px; }
+.site-footer .footer-mail-addr { font-size: clamp(18px, 1.8vw, 26px); letter-spacing: -.02em; overflow-wrap: anywhere; }
+@media (max-width: 781px) { .site-footer .footer-mail { grid-template-columns: 1fr; gap: 20px; } }
 
 /* ============================================================
    ПЛАВАЮЩАЯ КНОПКА
