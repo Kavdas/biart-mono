@@ -120,12 +120,12 @@ function biart_enqueue(): void {
 		(string) filemtime( get_stylesheet_directory() . '/assets/js/map.js' ),
 		array( 'strategy' => 'defer' )
 	);
-	// Биографии команды: без JS текст просто виден в карточке.
+	// Преподаватели: автопрокрутка ленты, фильтр по направлениям, стрелки. Без JS — лента с прокруткой.
 	wp_enqueue_script(
-		'biart-team',
-		get_template_directory_uri() . '/assets/js/team.js',
+		'biart-teach',
+		get_template_directory_uri() . '/assets/js/teach-carousel.js',
 		array(),
-		(string) filemtime( get_stylesheet_directory() . '/assets/js/team.js' ),
+		(string) filemtime( get_stylesheet_directory() . '/assets/js/teach-carousel.js' ),
 		array( 'strategy' => 'defer' )
 	);
 	// Расписание по возрастам: переключатель возрастов. Без JS видны все три.
