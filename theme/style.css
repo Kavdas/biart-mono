@@ -495,6 +495,7 @@ header.wp-block-template-part { position: sticky; top: 0; z-index: 50; padding: 
 }
 .price h3 { font-family: var(--f-mono); font-size: 12.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 44px; }
 :root .price-sum { font-size: var(--fs-price); font-weight: 600; letter-spacing: -.06em; line-height: .9; white-space: nowrap; }
+:root .price-sum em { font-style: normal; font-size: .4em; font-weight: 500; letter-spacing: -.01em; }
 :root .price-period { font-size: 16px; color: var(--c-mute); margin: 12px 0 36px; }
 :root .price-li { font-size: 16px; line-height: 1.4; padding: 14px 0; border-top: 1px solid var(--c-line); }
 .price .price-actions { margin-top: auto; padding-top: 32px; }
