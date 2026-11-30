@@ -1,70 +1,74 @@
-/* Преподаватели: лента карточек сама листается по одной, фильтр показывает одно направление, стрелки — вручную.
-   Автопрокрутка стоит, пока на ленту навели курсор, трогают её или в ней фокус, когда блок вне экрана или вкладка
-   скрыта; при «уменьшении движения» не включается. Без JS — обычная лента с горизонтальной прокруткой. */
+/* Преподаватели: бегущая лента. Копия карточек в конце дорожки даёт бесшовный круг (сдвиг на −50 %),
+   длительность — по числу видимых карточек, чтобы скорость не зависела от фильтра. Лента стоит, пока на неё
+   навели курсор или держат палец, когда блок вне экрана или вкладка скрыта. Если карточек меньше, чем ширина
+   экрана, или включено «уменьшение движения» — лента не едет, её можно листать. Без JS — обычная прокрутка. */
 (function () {
   var box = document.querySelector('.t-carousel');
   var track = box && box.querySelector('.t-track');
   if (!track) return;
   var cards = Array.prototype.slice.call(track.querySelectorAll('.t-card'));
-  var section = box.closest('.teachers') || document.body;
-  section.classList.add('has-t-carousel');
+  if (!cards.length) return;
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var holdUntil = 0;
-  var kick = function () { holdUntil = Date.now() + 7000; };
-  var visible = function () { return cards.filter(function (c) { return !c.classList.contains('is-hidden'); }); };
-  var step = function () {
-    var v = visible();
-    if (v.length < 2) return track.clientWidth;
-    return v[1].offsetLeft - v[0].offsetLeft;
-  };
-  var atEnd = function () { return track.scrollLeft + track.clientWidth >= track.scrollWidth - 4; };
-  var go = function (dir) {
-    if (dir > 0 && atEnd()) { track.scrollTo({ left: 0, behavior: 'smooth' }); return; }
-    if (dir < 0 && track.scrollLeft <= 4) { track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' }); return; }
-    track.scrollBy({ left: dir * step(), behavior: 'smooth' });
+  // Копии карточек для бесшовного круга: скрыты от читалок, без alt и без ленивой загрузки в фоне.
+  var clones = cards.map(function (c) {
+    var k = c.cloneNode(true);
+    k.setAttribute('aria-hidden', 'true');
+    k.classList.add('is-clone');
+    Array.prototype.forEach.call(k.querySelectorAll('img'), function (im) { im.alt = ''; });
+    return k;
+  });
+
+  var key = 'all';
+  var layout = function () {
+    var match = function (c) { return key === 'all' || c.classList.contains('is-' + key); };
+    cards.forEach(function (c) { c.classList.toggle('is-hidden', !match(c)); });
+    var n = cards.filter(match).length;
+    var cardW = cards.filter(match)[0];
+    var wide = cardW ? n * (cardW.getBoundingClientRect().width + 20) : 0;
+    var run = !still && n > 1 && wide > box.clientWidth;
+    clones.forEach(function (k) {
+      k.classList.toggle('is-hidden', !match(k));
+      if (run && !k.parentNode) track.appendChild(k);
+      if (!run && k.parentNode) k.parentNode.removeChild(k);
+    });
+    box.style.setProperty('--t-dur', n * 5 + 's');
+    box.classList.toggle('is-running', run);
+    // перезапуск анимации с начала после смены фильтра
+    track.style.animation = 'none';
+    void track.offsetWidth;
+    track.style.animation = '';
+    track.scrollLeft = 0;
   };
 
   // Фильтр по направлению: ссылки #t-all / #t-music / #t-dance / #t-acting.
-  var filterLinks = Array.prototype.slice.call(box.querySelectorAll('.t-filter a[href^="#t-"]'));
-  var setFilter = function (key) {
-    cards.forEach(function (c) { c.classList.toggle('is-hidden', key !== 'all' && !c.classList.contains('is-' + key)); });
-    filterLinks.forEach(function (a) {
+  var scope = box.closest('section') || document;
+  var links = Array.prototype.slice.call(scope.querySelectorAll('.t-filter a[href^="#t-"]'));
+  var mark = function () {
+    links.forEach(function (a) {
       var on = a.getAttribute('href') === '#t-' + key;
       a.parentNode.classList.toggle('is-on', on);
       a.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    track.scrollTo({ left: 0 });
   };
-  filterLinks.forEach(function (a) {
+  links.forEach(function (a) {
     a.setAttribute('role', 'button');
-    a.addEventListener('click', function (e) { e.preventDefault(); setFilter(a.getAttribute('href').slice(3)); kick(); });
+    a.addEventListener('click', function (e) { e.preventDefault(); key = a.getAttribute('href').slice(3); mark(); layout(); });
   });
-  setFilter('all');
+  mark();
+  layout();
+  var t;
+  window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(layout, 200); });
 
-  // Стрелки.
-  var prev = box.querySelector('.t-prev a'), next = box.querySelector('.t-next a');
-  [[prev, -1], [next, 1]].forEach(function (p) {
-    if (!p[0]) return;
-    p[0].setAttribute('role', 'button');
-    p[0].setAttribute('aria-label', p[0].textContent.trim());
-    p[0].addEventListener('click', function (e) { e.preventDefault(); go(p[1]); kick(); });
-  });
-
-  // Автопрокрутка.
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var hover = false, onScreen = false, shown = !document.hidden;
-  track.addEventListener('pointerenter', function () { hover = true; });
-  track.addEventListener('pointerleave', function () { hover = false; });
-  ['pointerdown', 'wheel', 'touchstart', 'focusin', 'keydown'].forEach(function (ev) {
-    track.addEventListener(ev, kick, { passive: true });
+  // Пауза: палец на ленте, блок вне экрана, вкладка скрыта.
+  var onScreen = true, shown = !document.hidden, touching = false, hold;
+  var sync = function () { box.classList.toggle('is-paused', touching || !onScreen || !shown); };
+  box.addEventListener('pointerdown', function () { touching = true; clearTimeout(hold); sync(); });
+  ['pointerup', 'pointercancel'].forEach(function (ev) {
+    box.addEventListener(ev, function () { clearTimeout(hold); hold = setTimeout(function () { touching = false; sync(); }, 1500); });
   });
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (e) { onScreen = e[0].isIntersecting; }, { threshold: .3 }).observe(track);
-  } else { onScreen = true; }
-  document.addEventListener('visibilitychange', function () { shown = !document.hidden; });
-  setInterval(function () {
-    if (hover || !onScreen || !shown || Date.now() < holdUntil) return;
-    if (track.scrollWidth <= track.clientWidth + 4) return;
-    go(1);
-  }, 3200);
+    new IntersectionObserver(function (e) { onScreen = e[0].isIntersecting; sync(); }).observe(box);
+  }
+  document.addEventListener('visibilitychange', function () { shown = !document.hidden; sync(); });
 })();
