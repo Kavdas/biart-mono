@@ -39,3 +39,6 @@ tiles-src/
 # архивы переноса на хостинг
 release/
 *.wpress
+teachers-src/**/*.jpg
+teachers-src/**/*.jpeg
+teachers-src/**/*.png
