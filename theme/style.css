@@ -491,6 +491,7 @@ header.wp-block-template-part { position: sticky; top: 0; z-index: 50; padding: 
 .t-card.is-music .t-dir::before { background-image: url(assets/img/dir-icons/music.svg); }
 .t-card.is-dance .t-dir::before { background-image: url(assets/img/dir-icons/dance.svg); }
 .t-card.is-acting .t-dir::before { background-image: url(assets/img/dir-icons/acting.svg); }
+.t-card.is-digital .t-dir::before { background-image: url(assets/img/dir-icons/digital.svg); }
 :root .t-card .t-name { font-size: clamp(20px, 1.6vw, 24px); letter-spacing: -.03em; margin: 0 0 2px; }
 :root .t-card .t-spec { margin: 0; font-family: var(--f-serif); font-style: italic; font-size: clamp(20px, 1.6vw, 24px); line-height: 1.15; color: var(--c-orange-ink); }
 @media (max-width: 781px) {
