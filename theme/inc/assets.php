@@ -14,7 +14,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/** sizes по классу <figure>: ширина, которую картинка реально занимает на экране. */
+/** sizes по классу <figure>: ширина, которую картинка реально занимает на экране. На телефоне чуть меньше
+ * реальной — экраны с плотностью ×3 тогда берут копию ≈×2: на глаз не отличить, а весит вдвое меньше. */
 function biart_img_sizes( string $figure_class ): string {
 	$map = array(
 		'hero-art'    => '(max-width: 781px) 360px, 600px',
@@ -23,28 +24,28 @@ function biart_img_sizes( string $figure_class ): string {
 		'about-photo' => '(max-width: 781px) 420px, 700px',
 		'portrait'    => '(max-width: 520px) 90vw, (max-width: 1180px) 34vw, 270px',
 		'm-wide'      => '(max-width: 781px) 330px, 600px',
-		'm-tall'      => '(max-width: 781px) 570px, 870px',
+		'm-tall'      => '(max-width: 781px) 400px, 870px',
 		'gal-item'    => '(max-width: 781px) 50vw, 420px',
-		'rent-card-ph' => '(max-width: 781px) 90vw, 600px',
-		'tech-ph'     => '(max-width: 781px) 90vw, 600px',
+		'rent-card-ph' => '(max-width: 781px) 66vw, 600px',
+		'tech-ph'     => '(max-width: 781px) 66vw, 600px',
 		'staff-photo' => '(max-width: 781px) 44vw, 330px',
 		't-photo'     => '(max-width: 781px) 66vw, 280px',
-		'ev-ph'       => '600px',
+		'ev-ph'       => '(max-width: 781px) 66vw, 600px',
 		// плитка ленты режется по высоте экрана: на телефоне шире своей колонки
-		'rent-strip-ph' => '(max-width: 781px) 110vw, 34vw',
-		'more-ph'     => '(max-width: 781px) 100vw, 60vw',
+		'rent-strip-ph' => '(max-width: 781px) 75vw, 34vw',
+		'more-ph'     => '(max-width: 781px) 70vw, 60vw',
 	);
 	foreach ( $map as $class => $sizes ) {
 		if ( preg_match( '~(?:^|\s)' . preg_quote( $class, '~' ) . '(?:\s|$)~', $figure_class ) ) {
 			return $sizes;
 		}
 	}
-	return '(max-width: 781px) 100vw, 50vw';
+	return '(max-width: 781px) 70vw, 50vw';
 }
 
 function biart_theme_img_srcset( string $html, array $block ): string {
 	if ( str_contains( $html, ' srcset=' )
-		|| ! preg_match( '~ src="([^"]*/themes/[^/"]+/assets/img/)([^"/]+)\.webp"~', $html, $m ) ) {
+		|| ! preg_match( '~ src="([^"]*/themes/[^/"]+/assets/img/)((?:[a-z0-9_-]+/)?[^"/]+)\.webp"~', $html, $m ) ) {
 		return $html;
 	}
 	static $cache = array();
@@ -56,7 +57,7 @@ function biart_theme_img_srcset( string $html, array $block ): string {
 		if ( $size ) {
 			foreach ( glob( $dir . $key . '-*w.webp' ) ?: array() as $file ) {
 				if ( preg_match( '~-(\d+)w\.webp$~', $file, $w ) ) {
-					$set[ (int) $w[1] ] = $m[1] . basename( $file );
+					$set[ (int) $w[1] ] = $m[1] . substr( $file, strlen( $dir ) ); // с подпапкой (teachers/…)
 				}
 			}
 			$set[ (int) $size[0] ] = $m[1] . $key . '.webp';

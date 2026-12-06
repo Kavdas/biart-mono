@@ -10,6 +10,18 @@
   if (!cards.length) return;
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Фото ленты грузим заранее, когда блок ещё на ~1,5 экрана ниже: при бегущей ленте «ленивая» загрузка
+  // не успевает, и карточки въезжают пустыми.
+  var warm = function () {
+    Array.prototype.forEach.call(track.querySelectorAll('img[loading="lazy"]'), function (im) { im.loading = 'eager'; });
+  };
+  if ('IntersectionObserver' in window) {
+    var wo = new IntersectionObserver(function (e) {
+      if (e[0].isIntersecting) { warm(); wo.disconnect(); }
+    }, { rootMargin: '150% 0px' });
+    wo.observe(box);
+  } else { warm(); }
+
   // Копии карточек для бесшовного круга: скрыты от читалок, без alt и без ленивой загрузки в фоне.
   var clones = cards.map(function (c) {
     var k = c.cloneNode(true);
