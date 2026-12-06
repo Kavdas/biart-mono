@@ -29,7 +29,7 @@ function biart_img_sizes( string $figure_class ): string {
 		'rent-card-ph' => '(max-width: 781px) 66vw, 600px',
 		'tech-ph'     => '(max-width: 781px) 66vw, 600px',
 		'staff-photo' => '(max-width: 781px) 44vw, 330px',
-		't-photo'     => '(max-width: 781px) 66vw, 280px',
+		't-photo'     => '(max-width: 781px) 50vw, 280px',
 		'ev-ph'       => '(max-width: 781px) 66vw, 600px',
 		// плитка ленты режется по высоте экрана: на телефоне шире своей колонки
 		'rent-strip-ph' => '(max-width: 781px) 75vw, 34vw',
