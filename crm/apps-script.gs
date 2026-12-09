@@ -1,6 +1,7 @@
 /**
  * BIART — CRM заявок в Google Таблице.
- * Веб-приложение Apps Script: сайт отправляет POST, скрипт дописывает строку в лист «Заявки».
+ * Веб-приложение Apps Script: сайт отправляет POST, скрипт дописывает строку в лист «Заявки» и, если задан
+ * NOTIFY_EMAIL, пишет письмо менеджеру. С сайта сюда приходят только заявки на аренду зала.
  *
  * Развёртывание (один раз, ~3 минуты) — см. crm/README.md.
  * Токена в браузере нет: адрес веб-приложения длинный и неугадываемый, дополнительно стоят проверки ниже.
@@ -66,10 +67,27 @@ function doPost(e) {
     var sh = setup_(ss);
     sh.appendRow([new Date(), SOURCE[p.source] || 'Сайт', name, "'" + phone, clean_(p.event, MAX.event), clean_(p.date, MAX.date), clean_(p.guests, MAX.guests),
                   clean_(p.age, MAX.age), clean_(p.direction, MAX.direction), clean_(p.message, MAX.message), clean_(p.lang, 3), 'Новая', '', '', '']);
+    notify_(name, phone, p);
     return ContentService.createTextOutput('ok');
   } finally {
     lock.releaseLock();
   }
+}
+
+/**
+ * Письмо менеджеру о новой заявке. Адрес — свойство скрипта NOTIFY_EMAIL (можно несколько через запятую);
+ * пусто — писем нет. Ошибка почты не мешает записи в таблицу.
+ */
+function notify_(name, phone, p) {
+  var to = PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL') || '';
+  if (!to) return;
+  try {
+    var src = SOURCE[p.source] || 'Сайт';
+    var body = ['Новая заявка с сайта biart.kz — ' + src, '', 'Имя: ' + name, 'Телефон: ' + phone,
+      'Событие: ' + (clean_(p.event, MAX.event) || '—'), 'Желаемая дата: ' + (clean_(p.date, MAX.date) || '—'),
+      'Комментарий: ' + (clean_(p.message, MAX.message) || '—'), '', 'Таблица: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl()].join('\n');
+    MailApp.sendEmail(to, 'BIART: заявка (' + src + ') — ' + name, body);
+  } catch (err) { /* письмо не ушло — строка в таблице уже есть */ }
 }
 
 /** Меню «BIART CRM» в таблице: подготовить лист и отметить «позвонили». */

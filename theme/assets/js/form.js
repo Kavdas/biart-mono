@@ -1,6 +1,7 @@
 /* Форма заявки («Возникли вопросы?», «Оставить заявку», аренда).
-   После проверки полей заявка уходит лидом в Битрикс24 через сайт (если на хостинге задан вебхук — тогда
-   у формы есть data-lead) и открывается WhatsApp менеджера с уже написанным сообщением. */
+   После проверки полей: заявки на аренду зала — в Google Таблицу менеджера по аренде (data-crm), остальные —
+   лидом в Битрикс24 через сайт (data-lead, если на хостинге задан вебхук). И открывается WhatsApp менеджера
+   с уже написанным сообщением. */
 (function () {
   // Откуда пришёл посетитель: UTM-метки рекламы и внешний сайт, с которого перешли. Запоминаем первый
   // заход на 30 дней (только в браузере посетителя), чтобы заявка, оставленная позже, сохранила источник.
@@ -118,9 +119,10 @@
       var q = clean(f.message.value, 500);
       if (q) parts.push((variant === 'ask' ? m.q : m.cm) + q);
       parts.push(m.end);
-      // CRM: Google Таблица через Apps Script (адрес задаётся в wp-config). Ошибка таблицы не мешает WhatsApp.
+      // Аренда зала → Google Таблица менеджера по аренде (Apps Script, адрес задаётся в wp-config).
+      // Остальные заявки идут в Битрикс24 (ниже). Ошибка таблицы не мешает WhatsApp.
       var crm = form.getAttribute('data-crm');
-      if (crm && /^https:\/\/script\.google\.com\//.test(crm) && window.fetch) {
+      if (variant === 'rent' && crm && /^https:\/\/script\.google\.com\//.test(crm) && window.fetch) {
         var body = new URLSearchParams({
           source: variant, page: location.pathname, name: clean(f.name.value, 60), phone: fmtPhone(f.phone.value),
           event: f.event ? clean(f.event.value, 60) : '', date: f.date ? clean(f.date.value, 12) : '', guests: f.guests ? clean(f.guests.value, 6) : '',
@@ -131,7 +133,7 @@
       }
       // Битрикс24: лид с источником «Веб-сайт». Ключ вебхука живёт только на сервере, сюда приходит адрес сайта.
       var lead = form.getAttribute('data-lead');
-      if (lead && window.fetch) {
+      if (variant !== 'rent' && lead && window.fetch) {
         var lb = new URLSearchParams({
           source: variant, page: location.pathname, name: clean(f.name.value, 60), phone: fmtPhone(f.phone.value),
           event: f.event ? clean(f.event.value, 60) : '', date: f.date ? clean(f.date.value, 12) : '',
