@@ -3,8 +3,8 @@
  * Форма заявки: шорткод [biart_form variant="ask|lead" lang="kk"].
  *
  * Нативные блоки форму не дают, а Custom HTML проект не использует (правило 1 CLAUDE.md),
- * поэтому форма выводится шорткодом из блока «Шорткод». Данные нигде не сохраняются и
- * на сервер не отправляются: assets/js/form.js проверяет поля и открывает WhatsApp
+ * поэтому форма выводится шорткодом из блока «Шорткод». assets/js/form.js проверяет поля,
+ * отправляет заявку лидом в Битрикс24 (если задан BIART_BITRIX_WEBHOOK) и открывает WhatsApp
  * менеджера с готовым текстом. Весь вывод экранируется.
  */
 
@@ -23,6 +23,96 @@ if ( ! defined( 'BIART_CRM_URL' ) ) {
 // ботов, бьющих по адресам скриптов, а не секрет; настоящая защита — лимиты в самом скрипте.
 if ( ! defined( 'BIART_CRM_TOKEN' ) ) {
 	define( 'BIART_CRM_TOKEN', '' );
+}
+
+/**
+ * Битрикс24: адрес входящего вебхука с правами CRM, например https://biart.bitrix24.kz/rest/1/abcdef123/ .
+ * Это ключ доступа к CRM — только в wp-config.php на хостинге, никогда в коде темы и в репозитории:
+ * define( 'BIART_BITRIX_WEBHOOK', 'https://…bitrix24.kz/rest/…/…/' );
+ * Пусто — заявки в Битрикс не уходят, форма просто открывает WhatsApp, как раньше.
+ */
+if ( ! defined( 'BIART_BITRIX_WEBHOOK' ) ) {
+	define( 'BIART_BITRIX_WEBHOOK', '' );
+}
+
+function biart_bitrix_on(): bool {
+	return (bool) preg_match( '~^https://[a-z0-9-]+\.bitrix24\.(kz|ru|com|by|ua|eu|de)/rest/\d+/[A-Za-z0-9]+/?$~', (string) BIART_BITRIX_WEBHOOK );
+}
+
+/** Приём заявки с сайта: POST /wp-json/biart/v1/lead → лид в Битрикс24 с источником «Веб-сайт». */
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'biart/v1', '/lead', array(
+		'methods'             => 'POST',
+		'permission_callback' => '__return_true',
+		'callback'            => 'biart_lead_to_bitrix',
+	) );
+} );
+
+function biart_lead_to_bitrix( WP_REST_Request $r ) {
+	if ( ! biart_bitrix_on() ) {
+		return new WP_REST_Response( array( 'ok' => false ), 503 );
+	}
+	$s = static fn( $k, $max ) => mb_substr( trim( preg_replace( '/[\x00-\x1f\x7f<>]+/u', ' ', (string) $r->get_param( $k ) ) ), 0, $max );
+	if ( '' !== $s( 'website', 50 ) ) { // ловушка для ботов
+		return new WP_REST_Response( array( 'ok' => true ), 200 );
+	}
+	$name  = $s( 'name', 60 );
+	$phone = $s( 'phone', 22 );
+	$digits = preg_replace( '/\D/', '', $phone );
+	if ( mb_strlen( $name ) < 2 || strlen( $digits ) < 10 || strlen( $digits ) > 15 ) {
+		return new WP_REST_Response( array( 'ok' => false, 'error' => 'invalid' ), 400 );
+	}
+	// не больше одной заявки с номера за 2 минуты и 10 заявок с адреса за час — от повторных нажатий и спама
+	$ip  = preg_replace( '/[^0-9a-f:.]/i', '', (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ) );
+	$kp  = 'biart_l_' . md5( $digits );
+	$ki  = 'biart_li_' . md5( $ip );
+	$cnt = (int) get_transient( $ki );
+	if ( get_transient( $kp ) || $cnt >= 10 ) {
+		return new WP_REST_Response( array( 'ok' => true, 'dup' => true ), 200 );
+	}
+	set_transient( $kp, 1, 2 * MINUTE_IN_SECONDS );
+	set_transient( $ki, $cnt + 1, HOUR_IN_SECONDS );
+
+	$kind  = in_array( $s( 'source', 10 ), array( 'ask', 'lead', 'rent' ), true ) ? $s( 'source', 10 ) : 'ask';
+	$kinds = array( 'ask' => 'вопрос', 'lead' => 'запись на занятие', 'rent' => 'аренда зала' );
+	$page  = '/' . ltrim( $s( 'page', 120 ), '/' );
+	$lines = array( 'Заявка с сайта biart.kz (' . $kinds[ $kind ] . ')', 'Страница: https://biart.kz' . $page );
+	foreach ( array( 'age' => 'Возраст', 'direction' => 'Направление', 'event' => 'Событие', 'date' => 'Дата', 'message' => 'Сообщение', 'lang' => 'Язык страницы', 'ref' => 'Пришёл с' ) as $k => $label ) {
+		$v = $s( $k, 'message' === $k ? 500 : 120 );
+		if ( '' !== $v ) {
+			$lines[] = $label . ': ' . $v;
+		}
+	}
+	$fields = array(
+		'TITLE'              => 'Сайт: ' . $kinds[ $kind ] . ' — ' . $name,
+		'NAME'               => $name,
+		'PHONE'              => array( array( 'VALUE' => $phone, 'VALUE_TYPE' => 'MOBILE' ) ),
+		'SOURCE_ID'          => 'WEB',
+		'SOURCE_DESCRIPTION' => 'biart.kz' . $page,
+		'COMMENTS'           => implode( "<br>\n", array_map( 'esc_html', $lines ) ),
+		'OPENED'             => 'Y',
+	);
+	foreach ( array( 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term' ) as $u ) {
+		$v = $s( $u, 100 );
+		if ( '' !== $v ) {
+			$fields[ strtoupper( $u ) ] = $v;
+		}
+	}
+	$res = wp_remote_post(
+		trailingslashit( BIART_BITRIX_WEBHOOK ) . 'crm.lead.add.json',
+		array(
+			'timeout' => 8,
+			'headers' => array( 'Content-Type' => 'application/json' ),
+			'body'    => wp_json_encode( array( 'fields' => $fields, 'params' => array( 'REGISTER_SONET_EVENT' => 'Y' ) ) ),
+		)
+	);
+	$code = is_wp_error( $res ) ? 0 : (int) wp_remote_retrieve_response_code( $res );
+	if ( 200 !== $code ) {
+		delete_transient( $kp ); // дать повторить
+		error_log( 'BIART Bitrix lead failed: ' . ( is_wp_error( $res ) ? $res->get_error_message() : $code . ' ' . substr( (string) wp_remote_retrieve_body( $res ), 0, 200 ) ) );
+		return new WP_REST_Response( array( 'ok' => false ), 502 );
+	}
+	return new WP_REST_Response( array( 'ok' => true ), 200 );
 }
 
 function biart_form_shortcode( $atts ): string {
@@ -47,7 +137,7 @@ function biart_form_shortcode( $atts ): string {
 	ob_start();
 	?>
 	<form class="biart-form is-<?php echo esc_attr( $kind ); ?>" novalidate
-		data-wa="<?php echo esc_attr( BIART_WA_NUMBER ); ?>" data-lang="<?php echo esc_attr( $kk ? 'kk' : 'ru' ); ?>" data-variant="<?php echo esc_attr( $kind ); ?>" data-crm="<?php echo esc_url( BIART_CRM_URL ); ?>" data-crm-token="<?php echo esc_attr( BIART_CRM_TOKEN ); ?>">
+		data-wa="<?php echo esc_attr( BIART_WA_NUMBER ); ?>" data-lang="<?php echo esc_attr( $kk ? 'kk' : 'ru' ); ?>" data-variant="<?php echo esc_attr( $kind ); ?>" data-crm="<?php echo esc_url( BIART_CRM_URL ); ?>" data-crm-token="<?php echo esc_attr( BIART_CRM_TOKEN ); ?>"<?php if ( biart_bitrix_on() ) : ?> data-lead="<?php echo esc_url( rest_url( 'biart/v1/lead' ) ); ?>"<?php endif; ?>>
 		<input type="text" name="website" class="bf-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 		<div class="bf-grid">
 			<div class="bf-field">

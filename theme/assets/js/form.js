@@ -1,7 +1,25 @@
-/* Форма заявки («Возникли вопросы?» и «Оставить заявку»).
-   Данные никуда не отправляются и нигде не хранятся: после проверки полей собирается
-   текст и открывается WhatsApp менеджера с уже написанным сообщением. */
+/* Форма заявки («Возникли вопросы?», «Оставить заявку», аренда).
+   После проверки полей заявка уходит лидом в Битрикс24 через сайт (если на хостинге задан вебхук — тогда
+   у формы есть data-lead) и открывается WhatsApp менеджера с уже написанным сообщением. */
 (function () {
+  // Откуда пришёл посетитель: UTM-метки рекламы и внешний сайт, с которого перешли. Запоминаем первый
+  // заход на 30 дней (только в браузере посетителя), чтобы заявка, оставленная позже, сохранила источник.
+  var UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+  var origin = {};
+  try {
+    var saved = JSON.parse(localStorage.getItem('biart_origin') || 'null');
+    if (saved && saved.t > Date.now() - 30 * 864e5) origin = saved;
+    var qs = new URLSearchParams(location.search), fresh = {};
+    UTM.forEach(function (k) { var v = qs.get(k); if (v) fresh[k] = v.slice(0, 100); });
+    var ref = document.referrer && !/^https?:\/\/([^/]*\.)?biart\.kz/i.test(document.referrer) ? document.referrer.split('?')[0].slice(0, 120) : '';
+    if (Object.keys(fresh).length || (ref && !origin.ref)) {
+      origin = Object.keys(fresh).length ? fresh : origin;
+      if (ref) origin.ref = ref;
+      origin.t = Date.now();
+      localStorage.setItem('biart_origin', JSON.stringify(origin));
+    }
+  } catch (e) { /* хранилище недоступно — источник возьмём только из текущего адреса */ }
+
   var forms = document.querySelectorAll('.biart-form');
   if (!forms.length) return;
 
@@ -110,6 +128,18 @@
           token: form.getAttribute('data-crm-token') || ''
         });
         try { fetch(crm, { method: 'POST', mode: 'no-cors', body: body, keepalive: true }).catch(function () {}); } catch (e) { /* таблица недоступна — заявка всё равно уйдёт в WhatsApp */ }
+      }
+      // Битрикс24: лид с источником «Веб-сайт». Ключ вебхука живёт только на сервере, сюда приходит адрес сайта.
+      var lead = form.getAttribute('data-lead');
+      if (lead && window.fetch) {
+        var lb = new URLSearchParams({
+          source: variant, page: location.pathname, name: clean(f.name.value, 60), phone: fmtPhone(f.phone.value),
+          event: f.event ? clean(f.event.value, 60) : '', date: f.date ? clean(f.date.value, 12) : '',
+          age: f.age ? clean(f.age.value, 40) : '', direction: f.direction ? clean(f.direction.value, 60) : '', message: q, lang: lang,
+          ref: origin.ref || '', website: f.website ? f.website.value : ''
+        });
+        UTM.forEach(function (k) { if (origin[k]) lb.set(k, origin[k]); });
+        try { fetch(lead, { method: 'POST', body: lb, keepalive: true, credentials: 'same-origin' }).catch(function () {}); } catch (e) { /* Битрикс недоступен — заявка всё равно уйдёт в WhatsApp */ }
       }
       var url = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(parts.join(' '));
 
