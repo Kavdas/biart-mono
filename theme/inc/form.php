@@ -110,7 +110,9 @@ function biart_lead_to_bitrix( WP_REST_Request $r ) {
 	if ( 200 !== $code ) {
 		delete_transient( $kp ); // дать повторить
 		error_log( 'BIART Bitrix lead failed: ' . ( is_wp_error( $res ) ? $res->get_error_message() : $code . ' ' . substr( (string) wp_remote_retrieve_body( $res ), 0, 200 ) ) );
-		return new WP_REST_Response( array( 'ok' => false ), 502 );
+		// Код ошибки Битрикса (без адреса вебхука) — чтобы причину было видно без доступа к журналам сервера.
+		$bx = is_wp_error( $res ) ? array( 'error' => 'transport', 'error_description' => $res->get_error_message() ) : (array) json_decode( (string) wp_remote_retrieve_body( $res ), true );
+		return new WP_REST_Response( array( 'ok' => false, 'http' => $code, 'bitrix' => mb_substr( (string) ( $bx['error'] ?? '' ), 0, 60 ), 'detail' => mb_substr( wp_strip_all_tags( (string) ( $bx['error_description'] ?? '' ) ), 0, 160 ) ), 502 );
 	}
 	return new WP_REST_Response( array( 'ok' => true ), 200 );
 }
