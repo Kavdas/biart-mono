@@ -10,6 +10,10 @@
   var targets = document.querySelectorAll(
     '.section .wrap > *, .hero-balance, .benefit, .price, .teacher, .review, .dir-row, .space-row, .stat, .ev-feat, .ev-item, .faq-item'
   );
+  // Длинные блоки (текст договора, политики — много экранов) не прячем: анимация им не нужна,
+  // а наблюдатель с долей видимости мог так и не сработать, и текст оставался прозрачным.
+  var tall = window.innerHeight * 1.5;
+  targets = Array.prototype.filter.call(targets, function (el) { return el.offsetHeight <= tall; });
   targets.forEach(function (el) { el.classList.add('reveal'); });
 
   var revealed = 0;
@@ -20,7 +24,7 @@
       revealed++;
       io.unobserve(e.target);
     });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0 }); // любой край блока на экране — уже показываем
   targets.forEach(function (el) { io.observe(el); });
 
   // страховка: если наблюдатель за 4 секунды не показал вообще ничего — значит он
