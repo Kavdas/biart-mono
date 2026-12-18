@@ -96,6 +96,14 @@ function biart_enqueue(): void {
 		(string) filemtime( get_stylesheet_directory() . '/assets/js/analytics.js' ),
 		array( 'strategy' => 'defer' )
 	);
+	// Новогодний снег: сам включается 15 декабря – 15 января, в остальное время скрипт сразу выходит.
+	wp_enqueue_script(
+		'biart-snow',
+		get_template_directory_uri() . '/assets/js/snow.js',
+		array(),
+		(string) filemtime( get_stylesheet_directory() . '/assets/js/snow.js' ),
+		array( 'strategy' => 'defer' )
+	);
 	// «Направления»: вкладки «Детям / Взрослым» и возрасты.
 	wp_enqueue_script(
 		'biart-dir-tabs',
