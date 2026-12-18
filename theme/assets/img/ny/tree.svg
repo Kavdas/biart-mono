@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 640" role="img" aria-label="">
+  <!-- ствол -->
+  <path fill="#692445" d="M188 560h44l6 62c-18 8-38 8-56 0z"/>
+  <!-- ярусы: снизу вверх, мягкие «волнистые» края в стиле иллюстраций BIART -->
+  <path fill="#6f7d4d" d="M30 560c40-8 52-34 92-40 30 14 58 6 88-4 30 10 58 18 88 4 40 6 52 32 92 40-58 22-302 22-360 0z"/>
+  <path fill="#889760" d="M48 548c26-46 64-92 92-140 22 12 46 10 70-2 24 12 48 14 70 2 28 48 66 94 92 140-46 20-278 20-324 0z"/>
+  <path fill="#6f7d4d" d="M78 430c30-18 48-34 68-58 22 10 44 8 64-2 20 10 42 12 64 2 20 24 38 40 68 58-40 18-224 18-264 0z"/>
+  <path fill="#889760" d="M96 420c22-38 50-78 70-118 16 10 30 8 44 0 14 8 28 10 44 0 20 40 48 80 70 118-36 18-192 18-228 0z"/>
+  <path fill="#6f7d4d" d="M122 312c22-14 34-28 48-46 14 8 26 8 40 0 14 8 26 8 40 0 14 18 26 32 48 46-30 14-146 14-176 0z"/>
+  <path fill="#889760" d="M138 302c16-30 36-66 52-98 14 8 26 8 40 0 16 32 36 68 52 98-28 14-116 14-144 0z"/>
+  <path fill="#889760" d="M160 218c14-34 34-76 50-114 16 38 36 80 50 114-26 14-74 14-100 0z"/>
+  <!-- гирлянда-ленты -->
+  <path fill="none" stroke="#ffe3b3" stroke-width="7" stroke-linecap="round" d="M176 176c22 16 52 14 72-4"/>
+  <path fill="none" stroke="#ffe3b3" stroke-width="7" stroke-linecap="round" d="M150 282c40 26 92 24 128-10"/>
+  <path fill="none" stroke="#ffe3b3" stroke-width="7" stroke-linecap="round" d="M110 398c56 34 134 34 198-8"/>
+  <path fill="none" stroke="#ffe3b3" stroke-width="7" stroke-linecap="round" d="M64 524c80 36 214 36 292-6"/>
+  <!-- игрушки -->
+  <g>
+    <circle cx="196" cy="226" r="11" fill="#db4d37"/><circle cx="244" cy="250" r="9" fill="#6aa8e6"/>
+    <circle cx="168" cy="334" r="12" fill="#e8a3c8"/><circle cx="262" cy="320" r="12" fill="#f7931e"/><circle cx="216" cy="356" r="10" fill="#242c6c"/>
+    <circle cx="132" cy="458" r="13" fill="#f7931e"/><circle cx="206" cy="470" r="12" fill="#db4d37"/><circle cx="292" cy="448" r="13" fill="#6aa8e6"/>
+    <circle cx="100" cy="540" r="12" fill="#e8a3c8"/><circle cx="178" cy="548" r="11" fill="#242c6c"/><circle cx="262" cy="552" r="13" fill="#f7931e"/><circle cx="330" cy="534" r="11" fill="#db4d37"/>
+  </g>
+  <!-- блики на игрушках -->
+  <g fill="#fff" opacity=".7">
+    <circle cx="192" cy="222" r="3"/><circle cx="164" cy="330" r="3.5"/><circle cx="258" cy="316" r="3.5"/>
+    <circle cx="128" cy="454" r="3.5"/><circle cx="288" cy="444" r="3.5"/><circle cx="258" cy="548" r="3.5"/>
+  </g>
+  <!-- звезда -->
+  <path fill="#f7931e" d="M210 34l17 36 40 5-29 28 7 40-35-19-35 19 7-40-29-28 40-5z"/>
+  <path fill="#ffe3b3" d="M210 62l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z"/>
+  <!-- подарки -->
+  <rect x="96" y="580" width="62" height="48" rx="6" fill="#db4d37"/><rect x="122" y="580" width="10" height="48" fill="#ffe3b3"/>
+  <rect x="268" y="590" width="54" height="38" rx="6" fill="#6aa8e6"/><rect x="290" y="590" width="10" height="38" fill="#ffe3b3"/>
+  <rect x="320" y="600" width="40" height="28" rx="5" fill="#e8a3c8"/>
+</svg>

@@ -279,6 +279,12 @@ header.wp-block-template-part { position: sticky; top: 0; z-index: 50; padding: 
 /* пара в танце — кадр почти квадратный, поэтому уже прежней группы и чуть отодвинута от краёв */
 :root .hero-art { position: absolute; z-index: 1; right: 3.5%; bottom: 0; width: clamp(260px, 37vw, 600px); margin: 0; pointer-events: none; }
 .hero-art img { width: 100%; }
+/* Новый год (класс .is-ny ставит snow.js с 15.12 по 15.01): ёлка за танцующей парой */
+.is-ny .hero-card::before {
+  content: ""; position: absolute; z-index: 1; bottom: 0; pointer-events: none;
+  right: calc(3.5% + clamp(260px, 37vw, 600px) * .86); width: clamp(170px, 20vw, 330px); aspect-ratio: 420 / 640;
+  background: url(assets/img/ny/tree.svg) center bottom / contain no-repeat;
+}
 .hero-card::after {
   content: "BIART"; position: absolute; z-index: 0; left: 0; right: 0; bottom: -.17em; text-align: center; pointer-events: none; user-select: none;
   font-size: 30vw; line-height: .8; font-weight: 900; letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1px rgba(0, 0, 0, .09);
@@ -328,6 +334,9 @@ header.wp-block-template-part { position: sticky; top: 0; z-index: 50; padding: 
   .hero-card > .hero-actions { grid-row: 4; }
   :root .hero-count { grid-column: 1 / -1; grid-row: 5; justify-self: start; text-align: left; margin-top: 28px; }
   :root .hero-art { position: relative; right: auto; bottom: auto; grid-column: 1 / -1; grid-row: 6; width: min(100%, 320px); margin: 20px auto -24px; }
+  /* на телефоне ёлка и пара стоят рядом в одном ряду под кнопками: ёлка слева, пара чуть уже и справа */
+  .is-ny .hero-card::before { position: relative; right: auto; bottom: auto; grid-column: 1 / -1; grid-row: 6; justify-self: start; align-self: end; width: min(30vw, 120px); margin: 20px 0 -24px; z-index: 1; }
+  :root.is-ny .hero-art { width: min(74%, 280px); margin-right: 0; }
   .hero-links .wp-block-button__link { min-height: 100px; padding: 16px; font-size: 15px; overflow-wrap: anywhere; }
 }
 

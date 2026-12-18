@@ -1,4 +1,4 @@
-/* Новогодний снег: лёгкие снежинки поверх страницы.
+/* Новогодний снег и класс .is-ny для праздничного оформления (ёлка на первом экране — в style.css).
    Сам включается с 15 декабря по 15 января (по часам посетителя) — убирать после праздников не нужно.
    Не мешает: холст не ловит нажатия, при «уменьшении движения» снега нет, во скрытой вкладке и когда
    страница не в фокусе анимация стоит. На телефоне снежинок меньше. Белые снежинки с лёгкой голубой
@@ -7,6 +7,7 @@
   var d = new Date(), m = d.getMonth() + 1, day = d.getDate();
   var season = (m === 12 && day >= 15) || (m === 1 && day <= 15) || /[?&]snow=1/.test(location.search);
   if (!season || /[?&]snow=0/.test(location.search)) return;
+  document.documentElement.classList.add('is-ny');  // праздничное оформление в CSS (ёлка на первом экране)
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   var cv = document.createElement('canvas');
