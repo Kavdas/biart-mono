@@ -1296,3 +1296,31 @@ header.wp-block-template-part.is-hidden { transform: translateY(-110%); }
   .teachers *, .benefits *, .ask *, .site-footer * { color: #000 !important; }
   a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 12px; color: #555; }
 }
+
+/* ============================================================
+   АКЦИЯ: полоса с таймером над шапкой (parts/promo*.html, inc/promo.php, js/promo.js)
+   ============================================================ */
+.promo-wrap { display: block; }
+.promo-bar {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 22px;
+  padding: 9px var(--edge); text-align: center; color: var(--c-white);
+  background: linear-gradient(90deg, var(--c-orange-ink), var(--c-orange) 55%, #e8632c);
+  font-size: 14px; line-height: 1.3;
+}
+:root .promo-bar p { margin: 0; }
+.promo-text strong { font-weight: 700; }
+.promo-timer { display: flex; align-items: center; gap: 5px; font-family: var(--f-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.promo-label { margin-right: 3px; }
+.promo-n { display: inline-flex; align-items: baseline; gap: 3px; padding: 4px 7px; border-radius: 8px; background: rgba(0, 0, 0, .24); }
+.promo-n b { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.promo-n small { font-size: 9.5px; opacity: .85; }
+.promo-cta a { color: var(--c-white); font-weight: 600; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+.promo-cta a:hover { text-decoration-thickness: 2px; }
+@media (max-width: 781px) {
+  .promo-bar { gap: 6px 10px; padding: 8px 14px; font-size: 12.5px; }
+  .promo-text { flex: 1 1 100%; }
+  .promo-label { display: none; }
+  .promo-n { padding: 3px 6px; }
+  .promo-n b { font-size: 13px; }
+}
+@media print { .promo-wrap { display: none; } }

@@ -10,6 +10,7 @@ require_once get_template_directory() . '/inc/seo.php';
 require_once get_template_directory() . '/inc/embeds.php';
 require_once get_template_directory() . '/inc/assets.php';
 require_once get_template_directory() . '/inc/form.php';
+require_once get_template_directory() . '/inc/promo.php';
 
 /** Настройка темы. */
 function biart_setup(): void {
@@ -94,6 +95,14 @@ function biart_enqueue(): void {
 		get_template_directory_uri() . '/assets/js/analytics.js',
 		array(),
 		(string) filemtime( get_stylesheet_directory() . '/assets/js/analytics.js' ),
+		array( 'strategy' => 'defer' )
+	);
+	// Таймер акции в полосе над шапкой (inc/promo.php).
+	wp_enqueue_script(
+		'biart-promo',
+		get_template_directory_uri() . '/assets/js/promo.js',
+		array(),
+		(string) filemtime( get_stylesheet_directory() . '/assets/js/promo.js' ),
 		array( 'strategy' => 'defer' )
 	);
 	// Новогодний снег: сам включается 15 декабря – 15 января, в остальное время скрипт сразу выходит.

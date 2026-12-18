@@ -198,7 +198,7 @@ function biart_jsonld(): void {
 		'telephone'    => $o['tel'],
 		'image'        => get_template_directory_uri() . '/assets/img/og.jpg',
 		'logo'         => get_template_directory_uri() . '/assets/img/logo.png',
-		'priceRange'   => '30 000 – 80 000 ₸ / мес',
+		'priceRange'   => ( biart_promo_over() ? '40 000' : '30 000' ) . ' – 80 000 ₸ / мес',
 		'sameAs'       => array( $o['instagram'] ),
 		'address'      => array(
 			'@type'           => 'PostalAddress',

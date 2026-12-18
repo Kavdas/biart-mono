@@ -194,6 +194,16 @@
 	},
 	"templateParts": [
 		{
+			"name": "promo",
+			"title": "Акция над шапкой (RU)",
+			"area": "uncategorized"
+		},
+		{
+			"name": "promo-kz",
+			"title": "Акция над шапкой (KZ)",
+			"area": "uncategorized"
+		},
+		{
 			"name": "header",
 			"title": "Шапка (RU)",
 			"area": "header"
