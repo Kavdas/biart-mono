@@ -1,6 +1,8 @@
 /* Таймер акции в полосе над шапкой: дни, часы, минуты, секунды до data-end (его ставит inc/promo.php).
    Когда срок вышел — полоса прячется, а «30 000 ₸» в тексте страницы становится «40 000 ₸», «90 000 ₸» — «120 000 ₸» (это же делает
-   сайт при выводе; здесь — для страниц из кэша и статичного демо). Без JS остаётся текст акции без таймера. */
+   сайт при выводе; здесь — для страниц из кэша и статичного демо). Без JS остаётся текст акции без таймера.
+   Когда полосу прокрутили за верх экрана, она выезжает и держится внизу экрана (.is-docked); на её прежнем
+   месте остаётся пустое место той же высоты, чтобы страница не прыгала. Вернулись наверх — полоса снова над шапкой. */
 (function () {
   var bars = document.querySelectorAll('.promo-bar');
   if (!bars.length) return;
@@ -17,7 +19,17 @@
   Array.prototype.forEach.call(bars, function (bar) {
     var end = Date.parse(bar.getAttribute('data-end') || '2027-01-01T00:00:00+05:00');
     var out = bar.querySelector('.promo-timer');
-    var hide = function () { (bar.closest('.promo-wrap') || bar).style.display = 'none'; reprice(); };
+    var wrap = bar.closest('.promo-wrap');
+    var docked = false;
+    var dock = function (on) {
+      if (on === docked) return;
+      docked = on;
+      if (wrap) wrap.style.height = on ? wrap.offsetHeight + 'px' : '';   // держим место полосы наверху
+      bar.classList.toggle('is-docked', on);
+      document.body.classList.toggle('promo-docked', on);
+      document.documentElement.style.setProperty('--promo-h', on ? bar.offsetHeight + 'px' : '0px');
+    };
+    var hide = function () { dock(false); (wrap || bar).style.display = 'none'; reprice(); };
     if (!end || !out) return;
     if (Date.now() >= end) { hide(); return; }
 
@@ -43,5 +55,16 @@
       setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
     };
     tick();
+
+    if (wrap && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (e) {
+        dock(!e[0].isIntersecting && e[0].boundingClientRect.top < 0);
+      }).observe(wrap);
+      var rt;
+      window.addEventListener('resize', function () {   // другая ширина — другая высота полосы
+        clearTimeout(rt);
+        rt = setTimeout(function () { if (docked) { dock(false); dock(true); } }, 150);
+      });
+    }
   });
 })();

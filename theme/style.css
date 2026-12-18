@@ -1323,4 +1323,20 @@ header.wp-block-template-part.is-hidden { transform: translateY(-110%); }
   .promo-n { padding: 3px 6px; }
   .promo-n b { font-size: 13px; }
 }
-@media print { .promo-wrap { display: none; } }
+/* полосу прокрутили за верх экрана — она держится внизу экрана; плавающая кнопка поднимается над ней */
+.promo-bar.is-docked {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+  padding-bottom: calc(9px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -12px 30px -14px rgba(0, 0, 0, .45);
+  animation: promoUp .4s cubic-bezier(.22, .61, .36, 1);
+}
+@keyframes promoUp { from { transform: translateY(100%); } }
+body.promo-docked { padding-bottom: var(--promo-h, 0px); }
+:root body.promo-docked .wa-float { bottom: calc(24px + var(--promo-h, 0px)); }
+body.nav-open .promo-bar.is-docked { display: none; }
+@media (max-width: 781px) {
+  .promo-bar.is-docked { padding-top: 7px; padding-bottom: calc(7px + env(safe-area-inset-bottom, 0px)); }
+  :root body.promo-docked .wa-float { bottom: calc(10px + var(--promo-h, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) { .promo-bar.is-docked { animation: none; } }
+@media print { .promo-wrap { display: none; } .promo-bar.is-docked { position: static; } }
